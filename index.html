@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ========= HTML <head> ========= -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter Break Tracker - Gymshark Style</title>
+
+  <!-- PWA manifest (still inside HTML head) -->
+  <link rel="manifest" href="data:application/manifest+json,{
+    \"name\": \"Winter Break Tracker\",
+    \"short_name\": \"Break Tracker\",
+    \"description\": \"Gymshark-style IBDP study + fitness tracker\",
+    \"start_url\": \".\",
+    \"display\": \"standalone\",
+    \"background_color\": \"#000000\",
+    \"theme_color\": \"#00B4D8\",
+    \"icons\": [
+      {
+        \"src\": \"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMDAwMDAwIi8+CjxwYXRoIGQ9Ik0zMiA0OFYzMkMyIDMyIDMyIDI0IDQwIDE2SDg4QzEwNCAxNiAxMjAgMjQgMTIwIDMyVjQ4QzEyMCA1NiAxMDQgNjQgODggNjRIMzZDNDggNjQgMzIgNTYgMzIgNDh6IE0xNjAgNDhWMzJIMTkyQzIwMCAzMiAyMDggMjQgMjA4IDMyVjQ4QzIwOCA1NiAyMDAgNjQgMTkyIDY0SDE2MEMxNDggNjQgMTMyIDU2IDEzMiA0OHoiIGZpbGw9IiMwMEI0RDgiLz4KPHRleHQgeD0iOTYiIHk9IjEwNSIgZm9udC1mYW1pbHk9Ik1vbm9zcGFjZSIgZm9udC1zaXplPSIzMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UkVUPC90ZXh0Pgo8L3N2Zz4K\",
+        \"sizes\": \"192x192\",
+        \"type\": \"image/svg+xml\"
+      }
+    ]
+  }">
+
+  <!-- iOS PWA support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Break Tracker">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMDAwMDAwIi8+CjxwYXRoIGQ9Ik0zMiA0OFYzMkMyIDMyIDMyIDI0IDQwIDE2SDg4QzEwNCAxNiAxMjAgMjQgMTIwIDMyVjQ4QzEyMCA1NiAxMDQgNjQgODggNjRIMzZDNDggNjQgMzIgNTYgMzIgNDh6IE0xNjAgNDhWMzJIMTkyQzIwMCAzMiAyMDggMjQgMjA4IDMyVjQ4QzIwOCA1NiAyMDAgNjQgMTkyIDY0SDE2MEMxNDggNjQgMTMyIDU2IDEzMiA0OHoiIGZpbGw9IiMwMEI0RDgiLz4KPHRleHQgeD0iOTYiIHk9IjEwNSIgZm9udC1mYW1pbHk9Ik1vbm9zcGFjZSIgZm9udC1zaXplPSIzMCIgZmlsbD0iI0ZGRkZGRiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UkVUPC90ZXh0Pgo8L3N2Zz4K">
+
+  <!-- Service worker registration (still in head, but this is JS) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
+          const CACHE_NAME = 'winter-break-tracker-v1';
+          const urlsToCache = ['.', './'];
+          self.addEventListener('install', event => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
+            );
+          });
+          self.addEventListener('fetch', event => {
+            event.respondWith(
+              caches.match(event.request).then(r => r || fetch(event.request))
+            );
+          });
+        `));
+      });
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- ========= CSS (inside <style>) ========= -->
+  <style>
+  :root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --neon-blue: #00B4D8;
+    --blue-accent: #0077B6;
+    --dark-gray: #1A1A1A;
+    --gray: #333333;
+    --light-gray: #666666;
+    --bg-gradient: linear-gradient(135deg, #000000 0%, #1A1A1A 50%, #0F0F0F 100%);
+  }
+  [data-theme="light"] {
+    --black: #FFFFFF;
+    --white: #000000;
+    --neon-blue: #0096C7;
+    --blue-accent: #0077B6;
+    --dark-gray: #F8F9FA;
+    --gray: #E9ECEF;
+    --light-gray: #6C757D;
+    --bg-gradient: linear-gradient(135deg, #FFFFFF 0%, #F1F3F4 50%, #E9ECEF 100%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--white);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .app {
+    max-width: 420px;
+    margin: 0 auto;
+    background: var(--dark-gray);
+    border-radius: 24px;
+    border: 1px solid rgba(0,180,216,0.3);
+    box-shadow:
+      0 0 30px rgba(0,180,216,0.2),
+      0 20px 60px rgba(0,0,0,0.5),
+      inset 0 1px 0 rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+  }
+  .app::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--blue-accent), var(--neon-blue));
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+  .header {
+    background: var(--black);
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid rgba(0,180,216,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    background: linear-gradient(135deg, var(--neon-blue), var(--blue-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .header p {
+    font-size: 0.85rem;
+    color: var(--light-gray);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin: 4px 0 0 0;
+  }
+  .progress-dropdown {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+  }
+  .dropbtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,180,216,0.4);
+    background: rgba(0,180,216,0.1);
+    color: var(--neon-blue);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .dropbtn:hover {
+    background: var(--neon-blue);
+    color: var(--black);
+    transform: scale(1.05);
+  }
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--black);
+    min-width: 320px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,180,216,0.4);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    z-index: 1001;
+    padding: 20px;
+    margin-top: 8px;
+  }
+  .dropdown-content.show {
+    display: block;
+    animation: slideDown 0.3s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .progress-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--neon-blue);
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .progress-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .progress-metric {
+    text-align: center;
+  }
+  .progress-metric label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--light-gray);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .progress-metric input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,180,216,0.4);
+    background: rgba(0,0,0,0.6);
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  .progress-metric input:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 12px rgba(0,180,216,0.3);
+  }
+  .progress-metric input::placeholder {
+    color: var(--light-gray);
+    font-weight: 400;
+  }
+  .overall-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--blue-accent));
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--neon-blue);
+    min-width: 50px;
+  }
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255,0,0,0.2);
+    color: #FF6666;
+    border: 1px solid rgba(255,0,0,0.4);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .reset-btn:hover {
+    background: rgba(255,0,0,0.4);
+    color: var(--white);
+  }
+  .theme-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,180,216,0.5);
+    background: rgba(0,180,216,0.1);
+    color: var(--neon-blue);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10;
+  }
+  .theme-toggle:hover {
+    background: var(--neon-blue);
+    color: var(--black);
+    transform: scale(1.05);
+  }
+  .day-picker {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .day-label {
+    font-size: 0.8rem;
+    color: var(--light-gray);
+    font-weight: 500;
+  }
+  select {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,180,216,0.4);
+    background: rgba(0,0,0,0.6);
+    color: var(--white);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  select:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0,180,216,0.3);
+  }
+  .nav-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,180,216,0.4);
+    background: rgba(0,180,216,0.1);
+    color: var(--neon-blue);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--neon-blue);
+    color: var(--black);
+    transform: scale(1.05);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .day-container {
+    padding: 0 20px 40px;
+    min-height: 500px;
+  }
+  .day-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 20px;
+    border: 1px solid rgba(0,180,216,0.2);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0,180,216,0.2);
+  }
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--neon-blue);
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+  .day-progress {
+    font-size: 0.85rem;
+    color: var(--blue-accent);
+    font-weight: 600;
+  }
+  .tag {
+    background: rgba(0,180,216,0.15);
+    color: var(--neon-blue);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid rgba(0,180,216,0.3);
+  }
+  .tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.02);
+    transition: all 0.3s ease;
+  }
+  .task:hover {
+    border-color: rgba(0,180,216,0.3);
+    transform: translateY(-1px);
+  }
+  .task.completed {
+    border-color: var(--neon-blue);
+    background: rgba(0,180,216,0.1);
+    opacity: 0.9;
+  }
+  .task input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--neon-blue);
+    border-radius: 4px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .task-main {
+    flex: 1;
+  }
+  .time {
+    font-size: 0.8rem;
+    color: var(--light-gray);
+    font-weight: 500;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .desc {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .task.completed .desc {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  .details-block {
+    margin-top: 12px;
+  }
+  details summary {
+    font-size: 0.8rem;
+    color: var(--neon-blue);
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.2);
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  details[open] summary {
+    background: rgba(0,180,216,0.15);
+  }
+  .workout {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,180,216,0.15);
+  }
+  .exercise {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .exercise:last-child {
+    border-bottom: none;
+  }
+  .exercise span:first-child {
+    font-weight: 600;
+  }
+  .exercise span:last-child {
+    color: var(--neon-blue);
+    font-weight: 500;
+  }
+  .notes-label {
+    margin: 20px 0 8px;
+    font-size: 0.8rem;
+    color: var(--light-gray);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .notes {
+    width: 100%;
+    min-height: 100px;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,180,216,0.3);
+    background: rgba(0,0,0,0.5);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+  }
+  .notes:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0,180,216,0.2);
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .app { margin: 0; border-radius: 20px; max-width: none; }
+    .header h1 { font-size: 1.8rem; }
+    .progress-grid { grid-template-columns: 1fr; }
+    .day-picker { flex-direction: column; gap: 12px; }
+  }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <!-- ========= HTML BODY (STRUCTURE) ========= -->
+  <div class="app">
+    <div class="progress-dropdown">
+      <button class="dropbtn" onclick="toggleProgressDropdown()">📊</button>
+      <div id="progressDropdown" class="dropdown-content">
+        <div class="progress-title">Fitness Progress</div>
+        <div class="progress-grid">
+          <div class="progress-metric">
+            <label>1RM Bench</label>
+            <input id="bench-1rm" type="number" step="2.5" placeholder="70kg">
+          </div>
+          <div class="progress-metric">
+            <label>Max Pullups</label>
+            <input id="pullups-max" type="number" placeholder="12">
+          </div>
+          <div class="progress-metric">
+            <label>Bodyweight</label>
+            <input id="bw-current" type="number" step="0.1" placeholder="70.0kg">
+          </div>
+          <div class="progress-metric">
+            <label>5K Time</label>
+            <input id="fivek-current" type="number" step="0.1" placeholder="25min">
+          </div>
+        </div>
+        <div class="overall-progress">
+          <div class="progress-bar-wrap">
+            <div id="overallBar" class="progress-bar"></div>
+          </div>
+          <div class="progress-text" id="overallText">0/0</div>
+        </div>
+        <button class="reset-btn" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+
+    <div class="header">
+      <h1>Winter Break</h1>
+      <p>TRAIN. STUDY. PROGRESS.</p>
+      <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <div class="day-picker">
+      <div style="display:flex;align-items:center;gap:8px;flex:1;">
+        <span class="day-label">Select Day</span>
+        <select id="daySelect" onchange="goToDay(this.value)"></select>
+      </div>
+      <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" onclick="changeDay(-1)">‹</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeDay(1)">›</button>
+      </div>
+    </div>
+
+    <div class="day-container" id="dayContainer"></div>
+  </div>
+
+  <!-- ========= JavaScript (logic) ========= -->
+  <script>
+  const workouts = {
+    push: [
+      {name:"Bench Press",sets:"4×5-6 @70kg+"},
+      {name:"Incline DB Press",sets:"3×8-10"},
+      {name:"Overhead Press",sets:"3×6-8"},
+      {name:"Pushups",sets:"3-4 sets near failure"},
+      {name:"Triceps",sets:"3×10-12"},
+      {name:"Handstand Holds",sets:"3×20-30s"}
+    ],
+    pull: [
+      {name:"Pull-ups/Lat Pulldown",sets:"4×6-8"},
+      {name:"Rows",sets:"4×8-10"},
+      {name:"Face Pulls",sets:"3×12-15"},
+      {name:"Bicep Curls",sets:"3×10-12"},
+      {name:"Knee Raises",sets:"3×10-12"},
+      {name:"Hollow Hold",sets:"3×20-30s"}
+    ],
+    legs: [
+      {name:"Goblet Squat",sets:"3×8-10 light"},
+      {name:"Romanian Deadlift",sets:"3×8-10"},
+      {name:"Calf Raises",sets:"3×12-15"}
+    ],
+    intervals: [
+      {name:"Warm-up Jog",sets:"10min easy"},
+      {name:"Intervals",sets:"6×2min hard/1min easy"},
+      {name:"Cool-down",sets:"5-10min"}
+    ],
+    upper: [
+      {name:"Bench Press",sets:"3×6-8"},
+      {name:"Rows",sets:"3×8-10"},
+      {name:"Dips",sets:"3-4 sets"},
+      {name:"Pull-ups",sets:"3 sets"},
+      {name:"L-sit",sets:"3×10-20s"}
+    ],
+    posture: [
+      {name:"Cat-Camel",sets:"2×10"},
+      {name:"Wall Slides",sets:"2×10"},
+      {name:"Hip Flexor Stretch",sets:"2×30-45s"},
+      {name:"Bird Dogs",sets:"2×8-10"},
+      {name:"Side Planks",sets:"2×20-30s"}
+    ]
+  };
+
+  const schedule = [
+    {date:"20 Dec (Fri)",tag:"START STRONG",tasks:[
+      {time:"09:00–09:30",desc:"Morning posture & calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – limits & continuity",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Push + calisthenics",workout:"push"},
+      {time:"Evening",desc:"Free time",workout:""}
+    ]},
+    {date:"21 Dec (Sat)",tag:"SHM + PULL",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Physics C.1 SHM basics",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Pull + core",workout:"pull"},
+      {time:"Evening",desc:"Light review or rest",workout:""}
+    ]},
+    {date:"22 Dec (Sun)",tag:"DERIVATIVES",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – differentiation rules",workout:""},
+      {time:"15:00–16:00",desc:"Run (easy) + light legs",workout:"legs"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"23 Dec (Mon)",tag:"WAVES + UPPER",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Physics C.2 waves",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Upper push-pull + skills",workout:"upper"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"24 Dec (Tue)",tag:"INTERVALS",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–11:00",desc:"Light review: Calculus + Physics",workout:""},
+      {time:"15:00–16:15",desc:"Intervals (5k focus)",workout:"intervals"},
+      {time:"Evening",desc:"Social/festive",workout:""}
+    ]},
+    {date:"25 Dec (Wed)",tag:"CHRISTMAS REST",rest:true,tasks:[
+      {time:"All Day",desc:"🎄 FULL REST – Enjoy Christmas!",workout:""}
+    ]},
+    {date:"26 Dec (Thu)",tag:"DERIVATIVE APPS",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – derivative applications",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Push + calisthenics",workout:"push"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"27 Dec (Fri)",tag:"THERMAL PHYSICS",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Physics B.2 + B.3",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Pull + core",workout:"pull"},
+      {time:"Evening",desc:"Free/light review",workout:""}
+    ]},
+    {date:"28 Dec (Sat)",tag:"INTEGRATION",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – basic integration",workout:""},
+      {time:"15:00–16:00",desc:"Run (easy) + light legs",workout:"legs"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"29 Dec (Sun)",tag:"GRAVITY",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Physics D.1 gravitational fields",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Upper push-pull + skills",workout:"upper"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"30 Dec (Mon)",tag:"INTEGRAL APPS",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – integration applications",workout:""},
+      {time:"15:00–16:15",desc:"Intervals (5k focus)",workout:"intervals"},
+      {time:"Evening",desc:"Social/light review",workout:""}
+    ]},
+    {date:"31 Dec (Tue)",tag:"ATOMIC PHYSICS",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Physics E.1 atomic physics",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Push (moderate)",workout:"push"},
+      {time:"Evening",desc:"New Year's Eve",workout:""}
+    ]},
+    {date:"1 Jan (Wed)",tag:"NEW YEAR REST",rest:true,tasks:[
+      {time:"All Day",desc:"🎉 FULL REST – Recovery!",workout:""}
+    ]},
+    {date:"2 Jan (Thu)",tag:"DIFFERENTIAL EQ",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – l'Hôpital & DEs",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Pull + core",workout:"pull"},
+      {time:"Evening",desc:"Free",workout:""}
+    ]},
+    {date:"3 Jan (Fri)",tag:"MACLAURIN SERIES",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Calculus – Maclaurin + review",workout:""},
+      {time:"15:00–16:00",desc:"Run (easy or tempo)",workout:"intervals"},
+      {time:"Evening",desc:"Free/social",workout:""}
+    ]},
+    {date:"4 Jan (Sat)",tag:"FINAL TEST",tasks:[
+      {time:"09:00–09:20",desc:"Morning posture/calisthenics",workout:"posture"},
+      {time:"10:00–12:00",desc:"Flex study/catch-up",workout:""},
+      {time:"15:00–16:30",desc:"Gym: Upper + progress test",workout:"upper"},
+      {time:"Evening",desc:"Chill & reflect",workout:""}
+    ]}
+  ];
+
+  let data = JSON.parse(localStorage.getItem('gymsharkTracker')) || {};
+  let currentDay = data.currentDay || 0;
+  let theme = localStorage.getItem('gymsharkTheme') || 'dark';
+  document.body.dataset.theme = theme;
+
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.body.dataset.theme = theme;
+    localStorage.setItem('gymsharkTheme', theme);
+    document.querySelector('.theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  function toggleProgressDropdown() {
+    const dropdown = document.getElementById('progressDropdown');
+    dropdown.classList.toggle('show');
+  }
+
+  function goToDay(idx) {
+    currentDay = parseInt(idx);
+    render();
+    saveState();
+  }
+
+  function changeDay(delta) {
+    const newDay = currentDay + delta;
+    if (newDay >= 0 && newDay < schedule.length) {
+      currentDay = newDay;
+      document.getElementById('daySelect').value = currentDay;
+      render();
+      saveState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('gymsharkTracker', JSON.stringify(data));
+    } catch (e) {
+      console.warn("Storage unavailable");
+    }
+  }
+
+  function toggleTask(dayIdx, taskIdx) {
+    const dayKey = 'day_' + dayIdx;
+    if (!data[dayKey]) data[dayKey] = {checks: {}, notes: ''};
+    const taskKey = 't' + taskIdx;
+    data[dayKey].checks[taskKey] = !data[dayKey].checks[taskKey];
+    saveState();
+    render();
+  }
+
+  function updateProgressInput(id) {
+    const el = document.getElementById(id);
+    data[id] = el.value;
+    saveState();
+    if (id === 'bench-1rm') render();
+    updateOverallProgress();
+  }
+
+  function getWorkingWeight(bench1RM) {
+    if (!bench1RM) return '70kg+';
+    const weight = Math.round(parseFloat(bench1RM) * 0.75 / 2.5) * 2.5;
+    return `${weight}kg`;
+  }
+
+  function resetAll() {
+    if (confirm('Reset ALL progress, notes, and fitness data?')) {
+      data = {currentDay: currentDay};
+      localStorage.setItem('gymsharkTracker', JSON.stringify(data));
+      render();
+    }
+  }
+
+  function updateOverallProgress() {
+    let totalDone = 0, totalTasks = 0;
+    schedule.forEach((d, idx) => {
+      const key = 'day_' + idx;
+      if (!data[key]) return;
+      d.tasks.forEach((_, i) => {
+        totalTasks++;
+        if (data[key].checks['t' + i]) totalDone++;
+      });
+    });
+    const pct = totalTasks ? Math.round((totalDone / totalTasks) * 100) : 0;
+    document.getElementById('overallBar').style.width = pct + '%';
+    document.getElementById('overallText').textContent = `${totalDone}/${totalTasks}`;
+  }
+
+  function render() {
+    ['bench-1rm','pullups-max','bw-current','fivek-current'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = data[id] || '';
+      el.oninput = () => updateProgressInput(id);
+    });
+    updateOverallProgress();
+
+    const select = document.getElementById('daySelect');
+    select.innerHTML = schedule.map((d,i) => `<option value="${i}">${d.date}</option>`).join('');
+    select.value = currentDay;
+
+    const container = document.getElementById('dayContainer');
+    const day = schedule[currentDay];
+    const dayKey = 'day_' + currentDay;
+    if (!data[dayKey]) data[dayKey] = {checks: {}, notes: ''};
+
+    let doneCount = 0;
+    day.tasks.forEach((_, i) => {
+      if (data[dayKey].checks['t' + i]) doneCount++;
+    });
+
+    const bench1RM = data['bench-1rm'] || 70;
+
+    container.innerHTML = `
+      <div class="day-card">
+        <div class="day-header">
+          <div>
+            <div class="day-title">${day.date}</div>
+            <div class="tag">${day.tag}</div>
+          </div>
+          <div class="day-progress">${doneCount}/${day.tasks.length}</div>
+        </div>
+        <div class="tasks">
+          ${day.tasks.map((t,i) => {
+            const checked = data[dayKey].checks['t' + i];
+            let workoutHTML = '';
+            if (t.workout && workouts[t.workout]) {
+              const workoutExercises = workouts[t.workout].map(ex => {
+                let sets = ex.sets;
+                if (ex.name.includes('Bench Press') && t.workout === 'push') {
+                  sets = ex.sets.replace(/@[\d\.]+kg\+?/, `@${getWorkingWeight(bench1RM)}`);
+                } else if (ex.name.includes('Bench Press') && t.workout === 'upper') {
+                  sets = `3×6-8 @${getWorkingWeight(bench1RM)}`;
+                }
+                if (ex.name.includes('Pull-ups') && data['pullups-max']) {
+                  sets = `3×${data['pullups-max']}`;
+                }
+                return `<div class="exercise"><span>${ex.name}</span><span>${sets}</span></div>`;
+              }).join('');
+              workoutHTML = `
+                <div class="details-block">
+                  <details>
+                    <summary>📋 WORKOUT DETAILS</summary>
+                    <div class="workout">
+                      ${workoutExercises}
+                    </div>
+                  </details>
+                </div>
+              `;
+            }
+            return `
+              <div class="task ${checked ? 'completed' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask(${currentDay},${i})">
+                <div class="task-main">
+                  <div class="time">${t.time}</div>
+                  <div class="desc">${t.desc}</div>
+                  ${workoutHTML}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="notes-label">NOTES</div>
+        <textarea class="notes"
+          placeholder="Log your bench weight, 5k time, study progress, how you felt..."
+          oninput="data['day_${currentDay}'].notes = this.value; saveState();"
+        >${data[dayKey].notes || ''}</textarea>
+      </div>
+    `;
+
+    document.getElementById('prevBtn').disabled = currentDay === 0;
+    document.getElementById('nextBtn').disabled = currentDay === schedule.length - 1;
+
+    document.addEventListener('click', function(event) {
+      const dropdown = document.getElementById('progressDropdown');
+      const btn = document.querySelector('.dropbtn');
+      if (!dropdown.contains(event.target) && !btn.contains(event.target)) {
+        dropdown.classList.remove('show');
+      }
+    }, { once: true });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.theme-toggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    render();
+  });
+  </script>
+</body>
+</html>
